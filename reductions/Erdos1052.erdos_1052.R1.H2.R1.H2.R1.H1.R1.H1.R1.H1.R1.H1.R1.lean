@@ -126,6 +126,6 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_
   have bound := kernel_card_le_44 S (fun z hz => (hsize z hz).2) hW hY
   by_cases h : S.card = 2
   · exact (ha n hn hs S hS hsize hW h4 h3 h5 h7 h19 hN h16 h64 h31 hsmall h223 h607 h48 hY hcard h32 h65537 h).trans (le_max_left ..)
-  · exact (hb n hn hs S hS hsize hW h4 h3 h5 h7 h19 hN h16 h64 h31 hsmall h223 h607 h48 hY hcard h32 h65537 ⟨Nat.lt_of_le_of_ne hcard h.symm,bound⟩).trans (le_max_right ..)
+  · exact (hb n hn hs S hS hsize hW h4 h3 h5 h7 h19 hN h16 h64 h31 hsmall h223 h607 h48 hY hcard h32 h65537 ⟨Nat.lt_of_le_of_ne hcard (Ne.symm h),bound⟩).trans (le_max_right ..)
 
 end OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1
