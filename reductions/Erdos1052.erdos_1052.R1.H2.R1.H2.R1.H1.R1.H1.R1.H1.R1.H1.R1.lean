@@ -1,4 +1,7 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1
+import Mathlib.NumberTheory.Multiplicity
+
+/-! Bounds on the repeated odd primes and on the 2-adic exponent in Erdős 1052. -/
 
 namespace OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1
 
@@ -51,8 +54,10 @@ theorem kernel_reciprocal_bounds (S : Finset ℕ) (hz : ∀ z ∈ S, S.card+3 �
     have hc := mul_lt_mul_of_pos_left hY (by norm_num : (0:ℚ)<5000/5001)
     have hc' := mul_le_mul_of_nonneg_right hu (le_of_lt ((by norm_num : (0:ℚ)<5001/5000).trans hY))
     linarith only [hy,hc,hc']
-  · have lower := (product_estimates S (fun z => (k+3)/(z : ℚ))
-        (fun z _ => by positivity)).1
+  · have kn : 0 ≤ k+3 := by linarith
+    have posTerm (z : ℕ) : 0 ≤ (k+3)/(z : ℚ) := div_nonneg kn (Nat.cast_nonneg z)
+    have lower := (product_estimates S (fun z => (k+3)/(z : ℚ))
+        (fun z _ => posTerm z)).1
     rw [hsum] at lower
     have factor (z) (h : z ∈ S) :
         1 + (k+3)/(z : ℚ) ≤ ((z : ℚ)+1)/((z : ℚ)-2-k) := by
@@ -62,7 +67,7 @@ theorem kernel_reciprocal_bounds (S : Finset ℕ) (hz : ∀ z ∈ S, S.card+3 �
       apply (le_div_iff₀ hd).mpr
       field_simp
       nlinarith [sq_nonneg k]
-    have cmp := Finset.prod_le_prod (s := S) (fun z _ => by positivity : ∀ z ∈ S, 0 ≤ 1+(k+3)/(z : ℚ)) factor
+    have cmp := Finset.prod_le_prod (s := S) (show ∀ z ∈ S, 0 ≤ 1+(k+3)/(z : ℚ) from fun z _ => add_nonneg zero_le_one (posTerm z)) factor
     change (k+3)*T ≤ 4/2097
     change (∏ z ∈ S, (((z : ℚ)+1)/((z : ℚ)-2-k))) ≤ 2101/2097 at hW
     linarith only [lower.trans (cmp.trans hW)]
@@ -72,7 +77,7 @@ theorem kernel_card_le_44 (S : Finset ℕ) (hz : ∀ z ∈ S, S.card+3 ≤ z)
     (hY : 5001/5000 < ∏ z ∈ S, (1+5/(z : ℚ))) : S.card ≤ 44 := by
   obtain ⟨lo,hi⟩ := kernel_reciprocal_bounds S hz hW hY
   by_contra! h
-  have hc : (45 : ℚ) ≤ S.card := by exact_mod_cast h
+  have hc : (45 : ℚ) ≤ S.card := by exact_mod_cast (by omega : 45 ≤ S.card)
   have ht := mul_le_mul_of_nonneg_right (by linarith : (48 : ℚ) ≤ S.card+3) (by linarith : 0 ≤ ∑ z ∈ S, 1/(z : ℚ))
   linarith
 
@@ -121,6 +126,6 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_
   have bound := kernel_card_le_44 S (fun z hz => (hsize z hz).2) hW hY
   by_cases h : S.card = 2
   · exact (ha n hn hs S hS hsize hW h4 h3 h5 h7 h19 hN h16 h64 h31 hsmall h223 h607 h48 hY hcard h32 h65537 h).trans (le_max_left ..)
-  · exact (hb n hn hs S hS hsize hW h4 h3 h5 h7 h19 hN h16 h64 h31 hsmall h223 h607 h48 hY hcard h32 h65537 ⟨by omega,bound⟩).trans (le_max_right ..)
+  · exact (hb n hn hs S hS hsize hW h4 h3 h5 h7 h19 hN h16 h64 h31 hsmall h223 h607 h48 hY hcard h32 h65537 ⟨Nat.lt_of_le_of_ne hcard h.symm,bound⟩).trans (le_max_right ..)
 
 end OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1
